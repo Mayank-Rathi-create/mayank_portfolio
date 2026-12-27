@@ -7,13 +7,11 @@
     --bg-canvas: #090a0f;
     --bg-surface: #11131a;
     --bg-surface-elevated: #161924;
-    --bg-surface-subtle: #131620;
     --bg-tag: rgba(255, 255, 255, 0.05);
 
     /* Borders */
     --border-subtle: rgba(255, 255, 255, 0.10);
     --border-strong: rgba(255, 255, 255, 0.18);
-    --border-accent: rgba(56, 189, 248, 0.4);
 
     /* Text Colors (WCAG AAA/AA compliant contrast) */
     --text-headline: #f8fafc;
@@ -41,7 +39,6 @@
 
     /* Transitions */
     --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
-    --transition-standard: 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ============================================================
@@ -112,43 +109,9 @@ ul, ol {
 }
 
 /* ============================================================
-   STREAMLIT PLATFORM ADAPTATIONS
-   Safely neutralizes Streamlit's chrome without hiding custom headers
-   ============================================================ */
-#MainMenu,
-header[data-testid="stHeader"],
-footer[data-testid="stFooter"],
-div[data-testid="stDecoration"],
-div[data-testid="stToolbar"] {
-    display: none !important;
-    visibility: hidden !important;
-    height: 0 !important;
-}
-
-.stApp {
-    background-color: var(--bg-canvas) !important;
-    color: var(--text-body) !important;
-    font-family: var(--font-sans) !important;
-    letter-spacing: -0.01em;
-}
-
-.main .block-container,
-.block-container {
-    max-width: 960px !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    padding-top: 1.5rem !important;
-    padding-bottom: 4rem !important;
-    padding-left: 1.5rem !important;
-    padding-right: 1.5rem !important;
-    width: 100% !important;
-}
-
-/* ============================================================
    CONTAINER & LAYOUT
    ============================================================ */
-.page-container,
-.page-wrapper {
+.page-container {
     max-width: 960px;
     margin-left: auto;
     margin-right: auto;
@@ -236,40 +199,6 @@ div[data-testid="stToolbar"] {
 
 .nav-link:hover {
     color: var(--text-headline);
-}
-
-.header-cta-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 38px;
-    padding: 0.45rem 1rem;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    color: var(--text-headline);
-    font-size: 0.85rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast);
-}
-
-.header-cta-btn:hover {
-    background: var(--bg-surface-elevated);
-    border-color: var(--border-strong);
-}
-
-/* Dossier bar compatibility */
-.dossier-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.75rem 0;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    border-bottom: 1px solid var(--border-subtle);
-    margin-bottom: 1.5rem;
 }
 
 /* Mobile Nav Toggle */
@@ -389,17 +318,8 @@ section[id],
     max-width: 700px;
 }
 
-.hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.85rem;
-    align-items: center;
-    margin-bottom: 1.75rem;
-}
-
 /* Button System */
-.btn,
-.action-btn {
+.btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -426,15 +346,13 @@ section[id],
     color: #090a0f !important;
 }
 
-.btn-secondary,
-.action-btn {
+.btn-secondary {
     background: var(--bg-surface);
     color: var(--text-headline) !important;
     border: 1px solid var(--border-strong);
 }
 
-.btn-secondary:hover,
-.action-btn:hover {
+.btn-secondary:hover {
     background: var(--bg-surface-elevated);
     border-color: var(--accent-cyan);
     color: var(--accent-cyan-hover) !important;
@@ -608,8 +526,7 @@ section[id],
 /* ============================================================
    PROJECTS SECTION
    ============================================================ */
-.projects-grid,
-.project-grid {
+.projects-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem;
@@ -651,8 +568,7 @@ section[id],
     line-height: 1.3;
 }
 
-.project-link-badge,
-.project-link-action {
+.project-link-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
@@ -669,14 +585,12 @@ section[id],
     transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.project-link-badge:hover,
-.project-link-action:hover {
+.project-link-badge:hover {
     background: rgba(56, 189, 248, 0.18);
     border-color: var(--accent-cyan);
 }
 
-.project-description,
-.project-brief {
+.project-description {
     font-size: 0.93rem;
     color: var(--text-body);
     line-height: 1.65;
@@ -709,8 +623,7 @@ section[id],
     gap: 0.45rem;
 }
 
-.stack-tag,
-.project-stack-tags {
+.stack-tag {
     font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--text-secondary);
@@ -905,22 +818,9 @@ section[id],
    ACCESSIBILITY & FOCUS STATES
    ============================================================ */
 a:focus-visible,
-button:focus-visible,
-input:focus-visible {
+button:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 3px;
-}
-
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border-width: 0;
 }
 
 /* ============================================================
@@ -940,8 +840,7 @@ input:focus-visible {
 }
 
 @media (max-width: 768px) {
-    .projects-grid,
-    .project-grid {
+    .projects-grid {
         grid-template-columns: 1fr;
     }
 
@@ -975,26 +874,12 @@ input:focus-visible {
         border-bottom: 1px solid var(--border-subtle);
     }
 
-    .header-cta-btn {
-        display: none;
-    }
-
     .hero-section {
         padding: 2rem 0 1.75rem;
     }
 
     .section {
         padding: 2.25rem 0;
-    }
-
-    .hero-actions {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .hero-actions .btn,
-    .hero-actions .action-btn {
-        width: 100%;
     }
 
     .contact-wrapper {

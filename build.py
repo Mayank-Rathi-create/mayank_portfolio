@@ -8,12 +8,14 @@ Run with:
 """
 
 import json
+from html import escape
 from pathlib import Path
 
 # Paths
 BASE_DIR = Path(__file__).parent
 DATA_FILE = BASE_DIR / "data" / "portfolio.json"
 HTML_FILE = BASE_DIR / "index.html"
+ASSET_VERSION = "2.2"
 
 # SVGs (accessible, clean icons)
 ICONS = {
@@ -61,99 +63,116 @@ ICONS = {
 }
 
 
-def build():
+def load_data() -> dict:
     with open(DATA_FILE, "r", encoding="utf-8") as f:
-        data = json.load(f)
+        return json.load(f)
 
+
+def extract_handle(url: str, prefix: str = "") -> str:
+    handle = url.rstrip("/").rsplit("/", 1)[-1]
+    return f"{prefix}{handle}" if handle else ""
+
+
+def render_skill_items(items: list[dict], indent: str = "                    ") -> str:
+    return "\n".join(
+        f'{indent}<li class="skill-item">\n'
+        f'{indent}    <span class="skill-name">{escape(s["name"])}</span>\n'
+        f'{indent}    <span class="skill-note">{escape(s["note"])}</span>\n'
+        f'{indent}</li>'
+        for s in items
+    )
+
+
+def render_project_cards(projects: list[dict]) -> str:
+    cards = []
+    for proj in projects:
+        title = escape(proj["title"])
+        stack_html = "".join(f'<span class="stack-tag">{escape(t)}</span>' for t in proj["stack"])
+        external_badge = ""
+        if proj.get("url"):
+            external_badge = (
+                f'<a href="{escape(proj["url"], quote=True)}" target="_blank" rel="noopener noreferrer" '
+                f'class="project-link-badge" aria-label="Visit {title} (opens in new tab)">\n'
+                f'                            <span>Visit live</span>\n'
+                f'                            {ICONS["external"]}\n'
+                f'                        </a>'
+            )
+
+        cards.append(
+            f"""                <article class="project-card">
+                    <div>
+                        <div class="project-header">
+                            <h3 class="project-title">{title}</h3>
+                            {external_badge}
+                        </div>
+                        <p class="project-description">{escape(proj["description"])}</p>
+                        <div class="project-demonstrates">
+                            <strong>Focus:</strong> {escape(proj["demonstrates"])}
+                        </div>
+                    </div>
+                    <div class="project-footer" aria-label="Technologies used">
+                        {stack_html}
+                    </div>
+                </article>"""
+        )
+    return "\n\n".join(cards)
+
+
+def render_learning_cards(items: list[dict]) -> str:
+    return "\n\n".join(
+        f"""                <article class="learning-card">
+                    <span class="learning-status-pill">{escape(item["status"])}</span>
+                    <h3 class="learning-topic">{escape(item["topic"])}</h3>
+                    <div class="learning-focus">{escape(item["focus"])}</div>
+                    <p class="learning-description">{escape(item["description"])}</p>
+                </article>"""
+        for item in items
+    )
+
+
+def build():
+    data = load_data()
     profile = data["profile"]
     skills = data["skills"]
     projects = data["projects"]
     learning = data["learning_dispatches"]
 
-    # Render Skills Categories
-    prog_skills = "\n".join(
-        f"""                    <li class="skill-item">
-                        <span class="skill-name">{s['name']}</span>
-                        <span class="skill-note">{s['note']}</span>
-                    </li>"""
-        for s in skills["programming"]
-    )
+    name = escape(profile["name"])
+    headline = escape(profile["headline"])
+    email = escape(profile["email"], quote=True)
+    github_url = escape(profile["github"], quote=True)
+    linkedin_url = escape(profile["linkedin"], quote=True)
+    discord_url = escape(profile["discord"], quote=True)
+    instagram_url = escape(profile["instagram"], quote=True)
 
-    web_skills = "\n".join(
-        f"""                    <li class="skill-item">
-                        <span class="skill-name">{s['name']}</span>
-                        <span class="skill-note">{s['note']}</span>
-                    </li>"""
-        for s in skills["web_and_tools"]
-    )
+    github_handle = escape(extract_handle(profile["github"]))
+    discord_handle = escape(profile.get("discord_handle", extract_handle(profile["discord"])).lstrip("@"))
+    instagram_handle = escape(extract_handle(profile["instagram"], prefix="@"))
 
-    learn_skills = "\n".join(
-        f"""                    <li class="skill-item">
-                        <span class="skill-name">{s['name']}</span>
-                        <span class="skill-note">{s['note']}</span>
-                    </li>"""
-        for s in skills["current_learning"]
-    )
-
-    # Render Projects Grid
-    project_cards = []
-    for proj in projects:
-        stack_html = "".join(f'<span class="stack-tag">{t}</span>' for t in proj["stack"])
-        external_badge = ""
-        if proj.get("url"):
-            external_badge = f"""<a href="{proj['url']}" target="_blank" rel="noopener noreferrer" class="project-link-badge" aria-label="Visit {proj['title']} (opens in new tab)">
-                    <span>Visit live</span>
-                    {ICONS['external']}
-                </a>"""
-
-        card_html = f"""            <article class="project-card">
-                <div>
-                    <div class="project-header">
-                        <h3 class="project-title">{proj['title']}</h3>
-                        {external_badge}
-                    </div>
-                    <p class="project-description">{proj['description']}</p>
-                    <div class="project-demonstrates">
-                        <strong>Focus:</strong> {proj['demonstrates']}
-                    </div>
-                </div>
-                <div class="project-footer" aria-label="Technologies used">
-                    {stack_html}
-                </div>
-            </article>"""
-        project_cards.append(card_html)
-    projects_html = "\n\n".join(project_cards)
-
-    # Render Learning Cards
-    learning_cards = []
-    for item in learning:
-        card_html = f"""            <article class="learning-card">
-                <span class="learning-status-pill">{item['status']}</span>
-                <h3 class="learning-topic">{item['topic']}</h3>
-                <div class="learning-focus">{item['focus']}</div>
-                <p class="learning-description">{item['description']}</p>
-            </article>"""
-        learning_cards.append(card_html)
-    learning_html = "\n\n".join(learning_cards)
+    prog_skills = render_skill_items(skills["programming"])
+    web_skills = render_skill_items(skills["web_and_tools"])
+    learn_skills = render_skill_items(skills["current_learning"])
+    projects_html = render_project_cards(projects)
+    learning_html = render_learning_cards(learning)
 
     html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{profile['name']} — Portfolio | CSE &amp; Cybersecurity</title>
-    
+    <title>{name} — Portfolio | CSE &amp; Cybersecurity</title>
+
     <!-- Meta & SEO Tags -->
-    <meta name="description" content="{profile['name']} — {profile['headline']} Hands-on projects in Python, C, networking fundamentals, and data structures.">
-    <meta name="author" content="{profile['name']}">
+    <meta name="description" content="{name} — {headline} Hands-on projects in Python, C, networking fundamentals, and data structures.">
+    <meta name="author" content="{name}">
     <meta name="theme-color" content="#090a0f">
 
     <!-- Open Graph / Social Media -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{profile['name']} — Personal Portfolio">
-    <meta property="og:description" content="{profile['headline']}">
+    <meta property="og:title" content="{name} — Personal Portfolio">
+    <meta property="og:description" content="{headline}">
     <meta property="og:url" content="https://mayank-portfolio.vercel.app/">
-    
+
     <!-- Favicon (Clean SVG monogram) -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2311131a'/><text x='50' y='65' font-family='sans-serif' font-size='48' font-weight='700' fill='%2338bdf8' text-anchor='middle'>MR</text></svg>">
 
@@ -163,7 +182,7 @@ def build():
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="css/style.css?v=2.1">
+    <link rel="stylesheet" href="css/style.css?v={ASSET_VERSION}">
 </head>
 <body>
     <!-- Accessibility: Skip Link -->
@@ -172,9 +191,9 @@ def build():
     <!-- Site Header & Navigation -->
     <header class="site-header">
         <div class="header-inner">
-            <a href="#hero" class="brand-link" aria-label="{profile['name']} - Home">
+            <a href="#hero" class="brand-link" aria-label="{name} - Home">
                 <span class="brand-mark">MR</span>
-                <span class="brand-name">{profile['name']}</span>
+                <span class="brand-name">{name}</span>
             </a>
 
             <!-- Mobile Nav Toggle -->
@@ -200,40 +219,40 @@ def build():
     </header>
 
     <!-- Main Content -->
-    <main id="main-content" class="page-container page-wrapper">
-        
+    <main id="main-content" class="page-container">
+
         <!-- 1. Hero Section -->
         <section class="section hero-section" id="hero" aria-label="Introduction">
             <div class="hero-greeting">
                 <span>✦</span>
                 <span>Computer Science Engineering Student</span>
             </div>
-            <h1 class="hero-name">Hi, I'm {profile['name']}.</h1>
-            <p class="hero-headline">{profile['headline']}</p>
-            <p class="hero-bio">{profile['bio']}</p>
+            <h1 class="hero-name">Hi, I'm {name}.</h1>
+            <p class="hero-headline">{headline}</p>
+            <p class="hero-bio">{escape(profile['bio'])}</p>
 
             <div class="hero-socials" aria-label="Direct profiles and contact">
                 <span class="hero-socials-label">Connect:</span>
-                <a href="mailto:{profile['email']}" class="social-pill" aria-label="Email {profile['name']}">
+                <a href="mailto:{email}" class="social-pill" aria-label="Email {name}">
                     {ICONS['email']}
                     <span>Email</span>
                 </a>
-                <a href="{profile['github']}" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="GitHub profile (opens in new tab)">
+                <a href="{github_url}" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="GitHub profile (opens in new tab)">
                     {ICONS['github']}
                     <span>GitHub</span>
                     {ICONS['external']}
                 </a>
-                <a href="{profile['linkedin']}" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="LinkedIn profile (opens in new tab)">
+                <a href="{linkedin_url}" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="LinkedIn profile (opens in new tab)">
                     {ICONS['linkedin']}
                     <span>LinkedIn</span>
                     {ICONS['external']}
                 </a>
-                <a href="{profile['discord']}" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="Discord contact (opens in new tab)">
+                <a href="{discord_url}" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="Discord contact (opens in new tab)">
                     {ICONS['discord']}
                     <span>Discord</span>
                     {ICONS['external']}
                 </a>
-                <a href="{profile['instagram']}" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="Instagram profile (opens in new tab)">
+                <a href="{instagram_url}" target="_blank" rel="noopener noreferrer" class="social-pill" aria-label="Instagram profile (opens in new tab)">
                     {ICONS['instagram']}
                     <span>Instagram</span>
                     {ICONS['external']}
@@ -251,7 +270,7 @@ def build():
             <div class="about-grid">
                 <div class="about-content">
                     <p>I am a first-year Computer Science Engineering student actively exploring cybersecurity and systems programming.</p>
-                    <p>{profile['about']}</p>
+                    <p>{escape(profile['about'])}</p>
                 </div>
                 <aside class="about-sidebar" aria-label="Quick overview">
                     <dl class="about-meta-list">
@@ -328,7 +347,7 @@ def build():
                 <p class="section-description">Functional prototypes and applications built to solve real-world tasks and reinforce programming concepts.</p>
             </div>
 
-            <div class="projects-grid project-grid">
+            <div class="projects-grid">
 {projects_html}
             </div>
         </section>
@@ -360,11 +379,11 @@ def build():
                             I am always open to feedback on my projects, learning recommendations, and conversations regarding early-career cybersecurity opportunities and student collaborations.
                         </p>
                         <div class="contact-actions">
-                            <a href="mailto:{profile['email']}" class="btn btn-primary">
+                            <a href="mailto:{email}" class="btn btn-primary">
                                 {ICONS['email']}
                                 <span>Send an email</span>
                             </a>
-                            <button type="button" class="btn btn-secondary" id="copy-email-btn" aria-label="Copy email address to clipboard">
+                            <button type="button" class="btn btn-secondary" id="copy-email-btn" data-email="{email}" aria-label="Copy email address to clipboard">
                                 {ICONS['copy']}
                                 <span>Copy email address</span>
                             </button>
@@ -373,15 +392,15 @@ def build():
                     </div>
 
                     <div class="contact-links-sidebar" aria-label="Profiles and external links">
-                        <a href="{profile['github']}" target="_blank" rel="noopener noreferrer" class="contact-link-row" aria-label="GitHub profile of {profile['name']} (opens in new tab)">
+                        <a href="{github_url}" target="_blank" rel="noopener noreferrer" class="contact-link-row" aria-label="GitHub profile of {name} (opens in new tab)">
                             <div class="contact-link-info">
                                 {ICONS['github']}
                                 <span>GitHub</span>
                             </div>
-                            <span class="contact-link-badge">Mayank-Rathi-create ↗</span>
+                            <span class="contact-link-badge">{github_handle} ↗</span>
                         </a>
 
-                        <a href="{profile['linkedin']}" target="_blank" rel="noopener noreferrer" class="contact-link-row" aria-label="LinkedIn profile of {profile['name']} (opens in new tab)">
+                        <a href="{linkedin_url}" target="_blank" rel="noopener noreferrer" class="contact-link-row" aria-label="LinkedIn profile of {name} (opens in new tab)">
                             <div class="contact-link-info">
                                 {ICONS['linkedin']}
                                 <span>LinkedIn</span>
@@ -389,20 +408,20 @@ def build():
                             <span class="contact-link-badge">Connect ↗</span>
                         </a>
 
-                        <a href="{profile['discord']}" target="_blank" rel="noopener noreferrer" class="contact-link-row" aria-label="Discord handle of {profile['name']} (opens in new tab)">
+                        <a href="{discord_url}" target="_blank" rel="noopener noreferrer" class="contact-link-row" aria-label="Discord handle of {name} (opens in new tab)">
                             <div class="contact-link-info">
                                 {ICONS['discord']}
                                 <span>Discord</span>
                             </div>
-                            <span class="contact-link-badge">@{profile.get('discord_handle', 'mayankrathi0719')} ↗</span>
+                            <span class="contact-link-badge">@{discord_handle} ↗</span>
                         </a>
 
-                        <a href="{profile['instagram']}" target="_blank" rel="noopener noreferrer" class="contact-link-row" aria-label="Instagram profile of {profile['name']} (opens in new tab)">
+                        <a href="{instagram_url}" target="_blank" rel="noopener noreferrer" class="contact-link-row" aria-label="Instagram profile of {name} (opens in new tab)">
                             <div class="contact-link-info">
                                 {ICONS['instagram']}
                                 <span>Instagram</span>
                             </div>
-                            <span class="contact-link-badge">@mayank_rathi11 ↗</span>
+                            <span class="contact-link-badge">{instagram_handle} ↗</span>
                         </a>
                     </div>
                 </div>
@@ -415,14 +434,14 @@ def build():
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-credits">
-                © <span id="year">2026</span> {profile['name']} · Built with semantic HTML &amp; CSS
+                © <span id="year">2026</span> {name} · Built with semantic HTML &amp; CSS
             </div>
             <a href="#hero" class="footer-back-to-top" aria-label="Back to top of page">↑ Back to top</a>
         </div>
     </footer>
 
     <!-- Client Script -->
-    <script src="js/main.js?v=2.1" defer></script>
+    <script src="js/main.js?v={ASSET_VERSION}" defer></script>
 </body>
 </html>
 """

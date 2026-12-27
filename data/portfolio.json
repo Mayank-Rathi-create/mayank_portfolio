@@ -2,7 +2,6 @@
   "profile": {
     "name": "Mayank Rathhi",
     "headline": "First-year Computer Science Engineering student exploring cybersecurity.",
-    "role": "CSE student building toward a career in cybersecurity.",
     "bio": "I am a first-year Computer Science Engineering student exploring cybersecurity. I am learning Python, C, networking fundamentals, and data structures and algorithms, building hands-on projects as I go.",
     "about": "I focus on understanding how computing systems, networks, and software operate under the hood. Alongside my academic coursework, I build practical tools—from web apps to low-level prototypes—to turn theoretical concepts into working knowledge. My goal is to develop a strong technical foundation in systems programming, networking protocols, and practical security principles.",
     "email": "mayankrathinp@gmail.com",
@@ -35,32 +34,28 @@
       "description": "A web application built for a local printing business that allows customers to browse catalog products and submit customized print requests online.",
       "stack": ["TypeScript", "CSS", "HTML"],
       "demonstrates": "Frontend development, responsive catalog design, and customer order flow.",
-      "url": "https://mayuri-printers.vercel.app/",
-      "is_external": true
+      "url": "https://mayuri-printers.vercel.app/"
     },
     {
       "title": "URL Checker",
       "description": "An experimental security prototype that inspects submitted links against known domain patterns and heuristic risk indicators. Evaluates common deceptive cues without making absolute safety guarantees.",
       "stack": ["Python", "Streamlit"],
       "demonstrates": "URL parsing, rule-based heuristics, and interactive security prototyping.",
-      "url": "https://mayank-portfolio.streamlit.app/",
-      "is_external": true
+      "url": "https://mayank-portfolio.streamlit.app/"
     },
     {
       "title": "Civic Connect",
       "description": "A civic reporting web app designed to document road hazards and potholes, gathering location-specific issue reports to help municipal authorities prioritize maintenance.",
       "stack": ["Python", "Streamlit"],
       "demonstrates": "Incident submission workflows, data validation, and community problem solving.",
-      "url": "https://civicconnect-ecru.vercel.app",
-      "is_external": true
+      "url": "https://civicconnect-ecru.vercel.app"
     },
     {
       "title": "Portfolio Website",
-      "description": "A personal portfolio built with semantic HTML5, modern CSS, and clean accessibility practices. Designed for zero-config Vercel edge deployment with an accompanying Streamlit mode.",
+      "description": "A personal portfolio built with semantic HTML5, modern CSS, and clean accessibility practices. Designed for zero-config Vercel edge deployment.",
       "stack": ["HTML5", "CSS3", "JavaScript", "Python"],
-      "demonstrates": "Semantic web architecture, WCAG accessibility, responsive design, and multi-environment deployment.",
-      "url": "https://github.com/Mayank-Rathi-create/Mayank-portfolio",
-      "is_external": true
+      "demonstrates": "Semantic web architecture, WCAG accessibility, responsive design, and automated static generation.",
+      "url": "https://github.com/Mayank-Rathi-create/Mayank-portfolio"
     }
   ],
   "learning_dispatches": [

@@ -46,16 +46,26 @@ document.addEventListener('DOMContentLoaded', () => {
     // 3. Accessible Email Copy Helper
     const copyBtn = document.getElementById('copy-email-btn');
     const statusMsg = document.getElementById('copy-status');
-    const emailToCopy = 'mayankrathinp@gmail.com';
 
     if (copyBtn && statusMsg) {
+        const emailToCopy = copyBtn.dataset.email;
+        let resetTimer = null;
+
+        const showStatus = (message) => {
+            statusMsg.textContent = message;
+            clearTimeout(resetTimer);
+            resetTimer = setTimeout(() => {
+                statusMsg.textContent = '';
+            }, 3000);
+        };
+
         copyBtn.addEventListener('click', async () => {
+            if (!emailToCopy) return;
+
             try {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     await navigator.clipboard.writeText(emailToCopy);
-                    statusMsg.textContent = 'Email address copied to clipboard.';
                 } else {
-                    // Fallback
                     const textArea = document.createElement('textarea');
                     textArea.value = emailToCopy;
                     textArea.style.position = 'fixed';
@@ -64,14 +74,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     textArea.select();
                     document.execCommand('copy');
                     document.body.removeChild(textArea);
-                    statusMsg.textContent = 'Email address copied to clipboard.';
                 }
-
-                setTimeout(() => {
-                    statusMsg.textContent = '';
-                }, 3000);
-            } catch (err) {
-                statusMsg.textContent = `Email: ${emailToCopy}`;
+                showStatus('Email address copied to clipboard.');
+            } catch {
+                showStatus(`Email: ${emailToCopy}`);
             }
         });
     }

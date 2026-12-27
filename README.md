@@ -1,29 +1,27 @@
 # Mayank Rathhi — Portfolio
 
-A calm, technical, high-performance personal portfolio website built with semantic HTML5, modern CSS, and clean accessibility practices. Designed for zero-config edge deployment on **Vercel** with a companion **Python / Streamlit** mode.
+A calm, technical, high-performance personal portfolio website built with semantic HTML5, modern CSS, and clean accessibility practices. Designed for zero-config static deployment on **Vercel**.
 
 ---
 
-## 🚀 How to Deploy on Vercel
+## How to Deploy on Vercel
 
-This repository is optimized for Vercel out of the box with zero build setup required:
+This repository is ready for Vercel out of the box with no build step required:
 
 ### Option 1: Deploy via GitHub (Recommended)
 1. Push your repository to **GitHub**:
    ```bash
    git add .
-   git commit -m "Enhance portfolio structure and accessibility"
+   git commit -m "Update portfolio"
    git push origin main
    ```
-2. Go to [vercel.com](https://vercel.com) and log in.
-3. Click **"Add New..."** > **"Project"**.
-4. Select your **`Mayank-portfolio`** repository.
-5. In project settings:
+2. Go to [vercel.com](https://vercel.com) and import your **`mayank_portfolio`** repository.
+3. Keep the default settings:
    - **Framework Preset**: *Other* (auto-detected Static Site)
    - **Root Directory**: `./`
    - **Build Command**: *Leave empty*
    - **Output Directory**: *Leave empty*
-6. Click **Deploy**. Your site will be live globally in seconds!
+4. Click **Deploy**.
 
 ### Option 2: Deploy using Vercel CLI
 ```bash
@@ -33,16 +31,14 @@ vercel --prod
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
-Mayank-portfolio/
+mayank_portfolio/
 ├── index.html            # Production entry point for Vercel (semantic HTML5, SEO & a11y)
 ├── vercel.json           # Vercel deployment headers and routing configuration
 ├── build.py              # Generator script to sync data/portfolio.json into index.html
-├── portfolio.py          # Python/Streamlit version (reads from data/ and css/)
-├── requirements.txt      # Python dependencies (Streamlit)
-├── .gitignore            # Git ignore rules for Python, cache, and Vercel
+├── .gitignore            # Git ignore rules for Python cache, editors, and Vercel
 │
 ├── data/
 │   └── portfolio.json    # Centralized data source for profile, skills, projects, and learning
@@ -56,38 +52,31 @@ Mayank-portfolio/
 
 ---
 
-## 🛠️ How to Customize Your Content
+## Customizing Content
 
-All personal content is neatly organized in **`data/portfolio.json`**:
+All personal content lives in **`data/portfolio.json`**:
 - **`profile`**: Name, headline, bio, about, email, and social profiles.
 - **`skills`**: Categorized into Programming, Web & Tools, and Current Focus.
-- **`projects`**: Project titles, descriptions, demonstrated skills, stack tags, and URLs.
+- **`projects`**: Project titles, descriptions, demonstrated focus areas, stack tags, and URLs.
 - **`learning_dispatches`**: Ongoing learning topics, active status, and focus descriptions.
 
-### Regenerate `index.html` after modifying `portfolio.json`:
+After editing `data/portfolio.json`, regenerate `index.html`:
 ```bash
 python build.py
 ```
 
 ---
 
-## 💻 Running Locally
+## Running Locally
 
-### Option A: Static Web (Instant)
-- **VS Code**: Install *Live Server* extension and click "Go Live" on `index.html`.
+- **VS Code**: Install the *Live Server* extension and open `index.html`.
 - **Python Built-in Server**:
   ```bash
   python -m http.server 3000
   ```
   Then visit `http://localhost:3000`.
 
-### Option B: Streamlit Application
-```bash
-pip install -r requirements.txt
-streamlit run portfolio.py
-```
-
 ---
 
-## 🛡️ Author
+## Author
 **Mayank Rathhi** — First-year Computer Science Engineering student exploring cybersecurity.
