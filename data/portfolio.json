@@ -51,7 +51,7 @@
       "description": "A civic reporting web app designed to document road hazards and potholes, gathering location-specific issue reports to help municipal authorities prioritize maintenance.",
       "stack": ["Python", "Streamlit"],
       "demonstrates": "Incident submission workflows, data validation, and community problem solving.",
-      "url": "https://fix-potholes.streamlit.app/",
+      "url": "https://civicconnect-ecru.vercel.app",
       "is_external": true
     },
     {
